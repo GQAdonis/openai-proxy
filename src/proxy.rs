@@ -511,7 +511,23 @@ async fn stream_responses(
         }
     });
 
-    Ok(Sse::new(sse_stream).into_response())
+    Ok(Sse::new(with_done_sentinel(sse_stream)).into_response())
+}
+
+/// Final data value of an OpenAI Chat Completions stream.
+const STREAM_DONE_SENTINEL: &str = "[DONE]";
+
+/// Ends a translated stream the way OpenAI does, with one `data: [DONE]` event.
+/// Strict SSE clients wait for it before treating the reply as complete.
+fn with_done_sentinel<S>(
+    events: S,
+) -> impl futures_util::Stream<Item = Result<Event, std::convert::Infallible>>
+where
+    S: futures_util::Stream<Item = Result<Event, std::convert::Infallible>>,
+{
+    events.chain(futures_util::stream::once(async {
+        Ok(Event::default().data(STREAM_DONE_SENTINEL))
+    }))
 }
 
 // ---------------------------------------------------------------------------
@@ -1097,4 +1113,36 @@ async fn inject_memory(
         req.messages.insert(0, context_msg);
     }
     req
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn render(events: Vec<&'static str>) -> String {
+        let stream = futures_util::stream::iter(
+            events
+                .into_iter()
+                .map(|data| Ok::<_, std::convert::Infallible>(Event::default().data(data))),
+        );
+        let response = Sse::new(with_done_sentinel(stream)).into_response();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("SSE body");
+        String::from_utf8(body.to_vec()).expect("UTF-8 SSE body")
+    }
+
+    #[tokio::test]
+    async fn translated_stream_ends_with_one_done_sentinel() {
+        let body = render(vec![r#"{"object":"chat.completion.chunk"}"#]).await;
+
+        assert!(body.starts_with("data: {\"object\":\"chat.completion.chunk\"}\n\n"));
+        assert!(body.ends_with("data: [DONE]\n\n"));
+        assert_eq!(body.matches("[DONE]").count(), 1);
+    }
+
+    #[tokio::test]
+    async fn empty_translated_stream_still_sends_done_sentinel() {
+        assert_eq!(render(vec![]).await, "data: [DONE]\n\n");
+    }
 }
