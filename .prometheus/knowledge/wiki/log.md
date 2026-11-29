@@ -1,6 +1,15 @@
 # Update Log
 
+## 2026-11-29
+* **Ingest**: [Karpathy session 4fad897ff9f1](/karpathy-session-4fad897ff9f1a99a.md)
+* **Ingest**: [Karpathy session d5fb96cb599e](/karpathy-session-d5fb96cb599e9205.md)
+* **Ingest**: [Karpathy session 0f2803fba5de](/karpathy-session-0f2803fba5dedc9e.md)
+* **Ingest**: [Karpathy session e142c73d9180](/karpathy-session-e142c73d91801de0.md)
+
 ## 2026-07-17
+* **Creation**: [Executor Session Completion for Integration Test Drift Cleanup](/executor-session-completion-for-integration-test-drift-cleanup.md)
+* **Creation**: [Integration Test Drift Cleanup Reflected Metadata at 2026-07-17T17:32:16Z](/integration-test-drift-cleanup-reflected-metadata-at-2026-07-17t17-32-16z.md)
+* **Creation**: [Executor Session Completion for Integration Test Drift Cleanup](/executor-session-completion-for-integration-test-drift-cleanup.md)
 * **Creation**: [Integration Test Drift Cleanup Execute-Complete Metadata at 2026-07-17T17:30:11Z](/integration-test-drift-cleanup-execute-complete-metadata-at-2026-07-17t17-30-11z.md)
 * **Creation**: [Executor Session Completion for Integration Test Drift Cleanup](/executor-session-completion-for-integration-test-drift-cleanup.md)
 * **Creation**: [Executor Session Completion for Integration Test Drift Cleanup](/executor-session-completion-for-integration-test-drift-cleanup.md)
