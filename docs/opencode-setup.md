@@ -4,7 +4,7 @@ There are two OpenCode integrations. The external V2 plugin lets an OpenCode hos
 
 ## Load the plugin
 
-The verified external host baseline is OpenCode 2.3.0. The plugin accepts stable 2.x hosts from 2.3.0 onward. Verify discovery and a real turn when changing the host version. The server plugin runs in terminal and headless hosts.
+The verified external host baseline is OpenCode 2.3.0. The plugin accepts stable 2.x hosts from **2.2.0** onward — 2.0.x and 2.1.x cannot materialize plugin-registered providers (upstream provider-registry defect) — and OpenCode (Rune) desktop dev builds, which report their own `0.x` app version. Unknown version strings fall back to plugin-API feature detection. Verify discovery and a real turn when changing the host version. The server plugin runs in terminal and headless hosts.
 
 Build the server entry before loading a checkout or packing a tarball.
 

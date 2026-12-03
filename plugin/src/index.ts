@@ -8,9 +8,27 @@ import { subscriptionRequest } from "./subscription-request"
 export default Plugin.define({
   id: "openai-proxy.codex",
   async setup(ctx) {
-    const version = /^(\d+)\.(\d+)\.(\d+)(?:\+[^-]+)?$/.exec(ctx.app.version)
-    if (!version || Number(version[1]) !== 2 || Number(version[2]) < 3) {
-      throw new Error("This provider requires stable OpenCode >=2.3.0 and <3.0.0")
+    // Host compatibility: stable OpenCode 2.x from 2.2.0 onward (2.0.x/2.1.x
+    // cannot materialize plugin-registered providers — upstream #42856), and
+    // OpenCode (Rune) desktop dev builds, which report their own 0.x version.
+    // Unknown version strings fall through to API feature detection instead of
+    // disabling the provider outright.
+    const version = /^\s*(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.+-]*)?\s*$/.exec(ctx.app.version)
+    if (version) {
+      const major = Number(version[1])
+      const minor = Number(version[2])
+      const rune = major === 0
+      if (!rune && (major !== 2 || minor < 2)) {
+        throw new Error("This provider requires OpenCode >=2.2.0 or OpenCode (Rune); 2.0.x/2.1.x cannot materialize plugin providers")
+      }
+    } else {
+      console.warn(`[openai-proxy] Unrecognized host version ${JSON.stringify(ctx.app.version)}; relying on API feature detection`)
+    }
+    for (const [domain, method] of [["provider", "transform"], ["integration", "transform"], ["session", "hook"], ["command", "transform"]] as const) {
+      const api = (ctx as unknown as Record<string, Record<string, unknown>>)[domain]
+      if (typeof api?.[method] !== "function") {
+        throw new Error(`This provider requires the OpenCode V2 plugin API (ctx.${domain}.${method} is unavailable on ${ctx.app.version})`)
+      }
     }
     const origin = serviceOrigin()
     const prefix = "/api/v1/drivers/codex/v1"

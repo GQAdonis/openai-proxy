@@ -520,6 +520,31 @@ pub(super) async fn catalog(s: &Console, a: &Actor) -> Result<Vec<Value>> {
         .map(|entry| entry.models.clone())
         .ok_or_else(Error::unavailable)
 }
+/// Minimum Codex CLI whose app-server `model/list` protocol this discovery
+/// path is verified against. Newer CLIs are accepted so routine Codex updates
+/// do not empty the model inventory.
+const MIN_DISCOVERY_CLI: (u64, u64, u64) = (0, 169, 0);
+
+fn supported_discovery_cli(line: &str) -> bool {
+    let parsed = line
+        .trim()
+        .strip_prefix("codex-cli ")
+        .and_then(|v| v.split(['-', '+']).next())
+        .map(str::trim)
+        .map(|v| {
+            let mut parts = v.split('.');
+            let parse = |part: Option<&str>| part.and_then(|p| p.parse::<u64>().ok());
+            (
+                parse(parts.next()),
+                parse(parts.next()),
+                parse(parts.next()),
+                parts.next().is_none(),
+            )
+        });
+    matches!(parsed, Some((Some(major), Some(minor), Some(patch), true))
+        if (major, minor, patch) >= MIN_DISCOVERY_CLI)
+}
+
 /// Read the native picker for this credential owner. No session or turn is created.
 async fn native_catalog(s: &Console, a: &Actor, epoch: u64) -> Result<CachedModels> {
     use std::collections::HashSet;
@@ -594,7 +619,10 @@ async fn native_catalog(s: &Console, a: &Actor, epoch: u64) -> Result<CachedMode
             .spawn().map_err(|_| Error::unavailable())?;
         let stdout = version_child.stdout.take().ok_or_else(Error::unavailable)?;
         let version = FramedRead::new(stdout, LinesCodec::new_with_max_length(200)).next().await;
-        if !matches!(version,Some(Ok(ref line)) if line.trim()=="codex-cli 0.169.0") ||
+        // Discovery accepts the verified CLI or any newer release. The exact-pin
+        // check used to zero the whole model inventory after a Codex CLI update;
+        // the pinned auth/storage layouts remain version-checked elsewhere.
+        if !matches!(version, Some(Ok(ref line)) if supported_discovery_cli(line)) ||
             !version_child.wait().await.map_err(|_| Error::unavailable())?.success() {
             return Err(Error::unavailable());
         }
@@ -671,4 +699,27 @@ async fn native_catalog(s: &Console, a: &Actor, epoch: u64) -> Result<CachedMode
         tracing::warn!(phase, "Codex model catalogue request timed out");
         Error::unavailable()
     })?
+}
+
+#[cfg(test)]
+mod discovery_cli_tests {
+    use super::supported_discovery_cli;
+
+    #[test]
+    fn accepts_verified_and_newer_clis() {
+        assert!(supported_discovery_cli("codex-cli 0.169.0"));
+        assert!(supported_discovery_cli("codex-cli 0.169.0\n"));
+        assert!(supported_discovery_cli("codex-cli 0.170.2"));
+        assert!(supported_discovery_cli("codex-cli 0.170.0-beta.1"));
+        assert!(supported_discovery_cli("codex-cli 1.0.0"));
+    }
+
+    #[test]
+    fn rejects_older_or_malformed_versions() {
+        assert!(!supported_discovery_cli("codex-cli 0.168.9"));
+        assert!(!supported_discovery_cli("codex-cli 0.169"));
+        assert!(!supported_discovery_cli("codex-cli 0.169.0.1"));
+        assert!(!supported_discovery_cli("codex 0.169.0"));
+        assert!(!supported_discovery_cli(""));
+    }
 }

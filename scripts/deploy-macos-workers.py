@@ -120,6 +120,12 @@ def stage_full(revision, release, active_worker, launcher, bun):
         help_text = subprocess.check_output([str(binary), "--help"], text=True, timeout=20)
         if "Usage: openai-proxy " not in help_text:
             raise RuntimeError("The staged proxy binary failed its startup probe")
+        # Regression guard: a pre-console build once reached ~/.local/bin and
+        # zeroed the plugin's model inventory (404 on the console routes).
+        # The deployed proxy must carry the console driver API.
+        with binary.open("rb") as artifact:
+            if b"/api/v1/drivers/codex" not in artifact.read():
+                raise RuntimeError("The staged proxy binary is missing the console driver routes")
     return worker / "main.mjs", binary, candidates[0]
 
 
