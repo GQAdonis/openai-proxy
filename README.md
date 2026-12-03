@@ -26,7 +26,7 @@ On macOS, an existing KnowMe LaunchAgent can be updated with `python3 scripts/de
 
 ## OpenCode 2.x plugin
 
-The repository configuration loads the package in `plugin/` with the V2 `plugins` setting. Set `PROXY_CONSOLE_URL` to the service origin and provide a scoped service token through `PROXY_CONSOLE_TOKEN` or an owner-only `PROXY_CONSOLE_TOKEN_FILE`. The plugin gets its model inventory from the service and sends subscription requests to `/api/v1/drivers/codex/v1`. OpenCode host, plugin and native SDK 2.3.0 are the release baseline. [OpenCode setup](docs/opencode-setup.md)
+The repository configuration loads the package in `plugin/` with the V2 `plugins` setting. Set `PROXY_CONSOLE_URL` to the service origin and provide a scoped service token through `PROXY_CONSOLE_TOKEN` or an owner-only `PROXY_CONSOLE_TOKEN_FILE`. The plugin gets its model inventory from the service (native Codex picker first, catalogue second, built-in GPT-6 family last) and sends subscription requests to `/api/v1/drivers/codex/v1`. Supported hosts are stable OpenCode **2.2.0+** (2.0.x/2.1.x cannot materialize plugin-registered providers) and OpenCode (Rune) dev builds; plugin and native SDK 2.3.0 remain the release baseline. [OpenCode setup](docs/opencode-setup.md)
 
 ## Documentation
 
@@ -100,7 +100,7 @@ The console lists models for the selected driver. Codex uses the authorized acco
 | Node 26.5.0 and npm 11.16.0 | Build the embedded console | [Frontend build guide](frontend/README.md) |
 | Native Codex CLI 0.169.0 | Managed ChatGPT login and Codex SDK worker | [Console runtime setup](docs/console.md#install-the-native-drivers) |
 | Bun 1.4.4 | Run the native workers and build the OpenCode plugin | [Console runtime setup](docs/console.md#install-the-native-drivers) |
-| OpenCode 2.3.0 | Host the optional external OpenCode V2 plugin | [OpenCode setup](docs/opencode-setup.md) |
+| OpenCode 2.2.0+ or OpenCode (Rune) | Host the optional external OpenCode V2 plugin | [OpenCode setup](docs/opencode-setup.md) |
 | Docker (optional) | containerised deployment | [docker.com](https://docker.com) |
 
 A ChatGPT **Plus** or **Pro** subscription is required for the subscription path. An explicitly configured OpenAI API-key connection uses separate per-token billing.

@@ -88,7 +88,7 @@ fn tool_definitions() -> Value {
                 "properties": {
                     "model": {
                         "type": "string",
-                        "description": "Model to use (e.g. gpt-6.1-sol, gpt-5.6-sol). Defaults to gpt-6.1-sol.",
+                        "description": "Model to use (e.g. gpt-6.2-sol, gpt-6.1-sol). Defaults to gpt-6.1-sol.",
                         "default": "gpt-6.1-sol"
                     },
                     "messages": {
@@ -306,14 +306,14 @@ fn set_model_tool(params: &Value) -> String {
         || task_lower.contains("simple")
         || task_lower.contains("short")
     {
-        ("codex-mini", "faster responses for simple tasks")
+        ("gpt-6-luna", "faster responses for simple tasks")
     } else if task_lower.contains("complex")
         || task_lower.contains("reason")
         || task_lower.contains("architect")
         || task_lower.contains("design")
         || task_lower.contains("long")
     {
-        ("gpt-5.6-sol", "deeper reasoning for complex tasks")
+        ("gpt-6.2-astra", "deeper reasoning for complex tasks")
     } else {
         ("gpt-6.1-sol", "general-purpose default")
     };

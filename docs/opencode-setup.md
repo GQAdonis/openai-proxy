@@ -4,7 +4,7 @@ There are two OpenCode integrations. The external V2 plugin lets an OpenCode hos
 
 ## Load the plugin
 
-The verified external host baseline is OpenCode 2.3.0. The plugin accepts stable 2.x hosts from 2.3.0 onward. Verify discovery and a real turn when changing the host version. The server plugin runs in terminal and headless hosts.
+The verified external host baseline is OpenCode 2.3.0. The plugin accepts stable 2.x hosts from **2.2.0** onward — 2.0.x and 2.1.x cannot materialize plugin-registered providers (upstream provider-registry defect) — and OpenCode (Rune) desktop dev builds, which report their own `0.x` app version. Unknown version strings fall back to plugin-API feature detection. Verify discovery and a real turn when changing the host version. The server plugin runs in terminal and headless hosts.
 
 Build the server entry before loading a checkout or packing a tarball.
 
@@ -29,7 +29,7 @@ The resulting configuration lists the absolute plugin directory in `plugins`. Yo
 
 Set `PROXY_CONSOLE_URL` to the service's origin in the OpenCode server environment. The default is `http://127.0.0.1:8181`, and remote origins require HTTPS. Supply the owner's service token as `PROXY_CONSOLE_TOKEN` or set `PROXY_CONSOLE_TOKEN_FILE` to the absolute path of an owner-only regular file owned by the OpenCode process user. A local browser session and its access code are separate from this service credential. In shared mode, use the token for the principal that owns the approved Codex home. [Console session and integration tokens](console.md#start-a-local-console)
 
-For the local OpenCode background service on macOS or Linux, use the private `service-token` file in the running proxy's console data directory. Pass its path to the managed environment. An explicit `PROXY_CONSOLE_TOKEN` takes precedence. The plugin reads the file again when it makes a request.
+For the local OpenCode background service on macOS or Linux, use the private `service-token` file in the running proxy's console data directory. Pass its path to the managed environment. An explicit `PROXY_CONSOLE_TOKEN` takes precedence. The plugin reads the file again when it makes a request. When neither variable is set, the plugin falls back to the installer's default owner-only credential at `$HOME/Library/Application Support/oproxy/console/service-token`, so desktop and Rune background services authenticate without a managed environment.
 
 ```sh
 opencode service set env PROXY_CONSOLE_TOKEN_FILE "/absolute/path/to/console/service-token"
@@ -37,7 +37,7 @@ opencode service start
 opencode models
 ```
 
-The plugin reads `/api/v1/drivers/codex/v1/models` and sends subscription turns to `/api/v1/drivers/codex/v1/chat/completions`. Select one of the `codex/<model>` IDs returned for that principal. The service checks access at use time. Model availability follows the signed-in owner's Codex picker. The plugin checks connection changes periodically and reloads its catalogue when the credential generation changes. An unavailable or denied inventory yields no selectable proxy models. ChatGPT Pro attribution requires the subscriber's provider-side allowance record for the turn.
+The plugin reads `/api/v1/drivers/codex/v1/models` and sends subscription turns to `/api/v1/drivers/codex/v1/chat/completions`. Select one of the `codex/<model>` IDs returned for that principal. The service checks access at use time. Model availability follows the signed-in owner's Codex picker. The plugin checks the connection periodically and reloads its catalogue when the credential generation or the native inventory changes. When the service is unreachable, the picker falls back to the built-in GPT-6 family list instead of going empty. ChatGPT Pro attribution requires the subscriber's provider-side allowance record for the turn.
 
 For interactive login in a local V2 host, set `OPENAI_PROXY_LOGIN_HOME` and `OPENAI_PROXY_LOGIN_BINARY` to absolute paths for the service owner's Codex profile and native executable. The host login command waits for the service to observe the new credentials. You can also run `codex login` in the assigned profile directly. The service watches that store, and `/codex-reconcile` in OpenCode requests an immediate refresh after login. [Codex credential operation](codex-auth.md)
 

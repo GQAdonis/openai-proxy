@@ -39,11 +39,35 @@ impl ModelCatalogEntry {
 }
 
 pub const CATALOG: &[ModelCatalogEntry] = &[
-    // gpt-6.1-sol: the current default model (2026-09-30). Before this entry
-    // existed, a "gpt-6.1-sol" request matched neither the catalogue nor the
-    // `gpt-5.` passthrough in `resolve_model` and was silently served as the
-    // gpt-5.5 fallback. Limits mirror the gpt-5.6-sol tier and are not yet
-    // confirmed against the upstream model card.
+    // GPT-6 family: the models currently available to ChatGPT-plan (Max/Pro)
+    // Codex accounts. The native app-server `model/list` response is the
+    // authoritative per-account inventory; these entries supply metadata for
+    // it and act as the fallback inventory when native discovery is offline.
+    // Limits mirror the gpt-6.1-sol tier and are not yet confirmed against
+    // the upstream model cards.
+    ModelCatalogEntry {
+        model_id: "gpt-6.2-astra",
+        context_length: 1_050_000,
+        max_output_tokens: 128_000,
+        supports_codex_backend: true,
+        supports_responses_api: true,
+        supports_chat_completions: true,
+        codex_backend_context_override: None,
+    },
+    ModelCatalogEntry {
+        model_id: "gpt-6.2-sol",
+        context_length: 1_050_000,
+        max_output_tokens: 128_000,
+        supports_codex_backend: true,
+        supports_responses_api: true,
+        supports_chat_completions: true,
+        codex_backend_context_override: None,
+    },
+    // gpt-6.1-sol: the default model. Before this entry existed, a
+    // "gpt-6.1-sol" request matched neither the catalogue nor the `gpt-5.`
+    // passthrough in `resolve_model` and was silently served as the gpt-5.5
+    // fallback. Limits mirror the gpt-5.6-sol tier and are not yet confirmed
+    // against the upstream model card.
     ModelCatalogEntry {
         model_id: "gpt-6.1-sol",
         context_length: 1_050_000,
@@ -54,10 +78,54 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         codex_backend_context_override: None,
     },
     ModelCatalogEntry {
+        model_id: "gpt-6.1-terra",
+        context_length: 1_050_000,
+        max_output_tokens: 128_000,
+        supports_codex_backend: true,
+        supports_responses_api: true,
+        supports_chat_completions: true,
+        codex_backend_context_override: None,
+    },
+    ModelCatalogEntry {
+        model_id: "gpt-6-astra",
+        context_length: 1_050_000,
+        max_output_tokens: 128_000,
+        supports_codex_backend: true,
+        supports_responses_api: true,
+        supports_chat_completions: true,
+        codex_backend_context_override: None,
+    },
+    ModelCatalogEntry {
+        model_id: "gpt-6-sol",
+        context_length: 1_050_000,
+        max_output_tokens: 128_000,
+        supports_codex_backend: true,
+        supports_responses_api: true,
+        supports_chat_completions: true,
+        codex_backend_context_override: None,
+    },
+    ModelCatalogEntry {
+        model_id: "gpt-6-luna",
+        context_length: 1_050_000,
+        max_output_tokens: 128_000,
+        supports_codex_backend: true,
+        supports_responses_api: true,
+        supports_chat_completions: true,
+        codex_backend_context_override: None,
+    },
+    // gpt-5.x entries are retained for the API-key backends, which OpenAI's
+    // retirement notices explicitly exclude. The ChatGPT-subscription Codex
+    // backend has retired them: gpt-5.5 on 2026-10-14, gpt-5.6-sol/terra
+    // removed from the picker on 2026-12-02, and gpt-5.4-mini observed
+    // rejected live with "model_not_in_accessible_catalog" on 2026-12-03.
+    // `proxy.rs` still serves any of these when native discovery lists them
+    // for the account (`native_match`), so the flags below only remove them
+    // from the advertised ChatGPT inventory.
+    ModelCatalogEntry {
         model_id: "gpt-5.5",
         context_length: 1_000_000,
         max_output_tokens: 32_768,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: Some(400_000),
@@ -75,7 +143,7 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         model_id: "gpt-5.4",
         context_length: 400_000,
         max_output_tokens: 32_768,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: None,
@@ -84,7 +152,7 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         model_id: "gpt-5.4-mini",
         context_length: 200_000,
         max_output_tokens: 16_384,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: None,
@@ -93,7 +161,7 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         model_id: "gpt-5.4-nano",
         context_length: 128_000,
         max_output_tokens: 8_192,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: None,
@@ -130,17 +198,19 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         supports_chat_completions: true,
         codex_backend_context_override: None,
     },
-    // gpt-5.6 (released 2026-07-09) ships as three named tiers instead of the
-    // older per-generation suffix scheme. All three confirmed available on the
-    // ChatGPT-subscription Codex backend via a live request (2026-07-16) —
-    // the bare "gpt-5.6" string is rejected upstream, only the canonical
-    // suffixed ids are accepted, hence the alias in `ALIASES` below rather
-    // than a fourth catalogue entry.
+    // gpt-5.6 (released 2026-07-09) shipped as three named tiers instead of
+    // the older per-generation suffix scheme. The ChatGPT-subscription Codex
+    // backend retired Sol and Terra from the picker on 2026-12-02 (with an
+    // automatic switch to gpt-6.2-sol / gpt-6.1-terra on 2026-12-23), so all
+    // three are now marked unavailable on that backend; native discovery can
+    // still re-admit them per account. The bare "gpt-5.6" string was rejected
+    // upstream even while supported, hence the alias in `ALIASES` below
+    // rather than a fourth catalogue entry.
     ModelCatalogEntry {
         model_id: "gpt-5.6-sol",
         context_length: 1_050_000,
         max_output_tokens: 128_000,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: None,
@@ -149,7 +219,7 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         model_id: "gpt-5.6-terra",
         context_length: 1_050_000,
         max_output_tokens: 128_000,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: None,
@@ -158,7 +228,7 @@ pub const CATALOG: &[ModelCatalogEntry] = &[
         model_id: "gpt-5.6-luna",
         context_length: 1_050_000,
         max_output_tokens: 128_000,
-        supports_codex_backend: true,
+        supports_codex_backend: false,
         supports_responses_api: true,
         supports_chat_completions: true,
         codex_backend_context_override: None,
