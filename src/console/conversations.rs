@@ -244,7 +244,7 @@ pub(super) async fn new(s: &Console, a: &Actor, req: New) -> Result<Conversation
         .model
         .or(prefs.default_model)
         .or_else(|| s.app.default_model.clone())
-        .unwrap_or_else(|| "gpt-5.5".into());
+        .unwrap_or_else(|| "gpt-6.1-sol".into());
     if !worker::valid_model(&model) {
         return Err(Error::bad());
     }

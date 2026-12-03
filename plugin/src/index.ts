@@ -73,16 +73,24 @@ export default Plugin.define({
       }
     }, { providerID })
     let lastGeneration = ""
+    let lastInventory = ""
     let pending: Promise<void> | undefined
     const refresh = () => pending ??= (async () => {
       const response = await request("/api/v1/me/connection")
       const state = response.ok ? await response.json() : {}
       const generation = JSON.stringify([response.status, state.generation, state.status])
-      if (generation !== lastGeneration || !models.some(model => model.enabled)) {
+      // Reload when the connection changes, when no usable model is
+      // registered, or when the inventory itself changes — e.g. the native
+      // picker coming online after a proxy restart replaced the static
+      // fallback, or the plan gaining a model.
+      const next = await inventory()
+      const signature = next.map(model => `${model.id}:${model.limit.context}:${model.limit.output}`).join(",")
+      if (generation !== lastGeneration || signature !== lastInventory || !next.some(model => model.enabled)) {
         activeConnection = await connection()
-        models = await inventory()
+        models = next
         await ctx.provider.reload()
         lastGeneration = generation
+        lastInventory = signature
       }
     })().finally(() => { pending = undefined })
     await ctx.command.transform(editor => {

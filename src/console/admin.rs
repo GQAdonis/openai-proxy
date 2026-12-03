@@ -157,7 +157,7 @@ async fn personal(s: &Console, actor: &Actor) -> Result<Value> {
         json!({"status":status.state,"mode":status.mode,"source":status.source,"refreshRuntime":status.refresh_runtime,"generation":status.generation,"lastReconciled":status.last_reconciled,
             "lastRefresh":status.last_renewed.map(|v|v.to_string()),"retryAfterSeconds":status.retry_after_seconds,
             "capabilities":{"reload":true,"refresh":status.can_refresh},"drivers":drivers,"models":models,"catalogueStatus":catalogue_status,"workspace":"default",
-            "defaultDriver":prefs.default_driver,"defaultModel":prefs.default_model.or_else(||s.app.default_model.clone()).unwrap_or_else(||"gpt-5.5".into())
+            "defaultDriver":prefs.default_driver,"defaultModel":prefs.default_model.or_else(||s.app.default_model.clone()).unwrap_or_else(||"gpt-6.1-sol".into())
         }),
     )
 }
